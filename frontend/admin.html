@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Panel de administración de citas</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+      background-color: #f3f4f6;
+      color: #111827;
+    }
+
+    header {
+      background: linear-gradient(90deg, #1d4ed8, #2563eb);
+      color: white;
+      padding: 18px;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    header p {
+      margin: 6px 0 0;
+      font-size: 13px;
+      opacity: 0.9;
+    }
+
+    main {
+      max-width: 1100px;
+      margin: 20px auto 40px;
+      padding: 0 16px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 16px 18px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
+      border: 1px solid #e5e7eb;
+      margin-bottom: 16px;
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card h2 span.icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background-color: #e0ecff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      color: #1d4ed8;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 20px;
+      align-items: flex-end;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      min-width: 170px;
+      max-width: 220px;
+      font-size: 13px;
+    }
+
+    label {
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #374151;
+    }
+
+    select,
+    input[type="date"] {
+      padding: 7px 9px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      font-size: 13px;
+      background-color: #f9fafb;
+    }
+
+    select:focus,
+    input[type="date"]:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 1px #2563eb33;
+      background-color: #ffffff;
+    }
+
+    #search-btn {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: none;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      background: linear-gradient(90deg, #1d4ed8, #2563eb);
+      color: white;
+      margin-top: 2px;
+      white-space: nowrap;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, opacity 0.1s;
+    }
+
+    #search-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px rgba(37, 99, 235, 0.35);
+    }
+
+    #search-btn:active {
+      transform: translateY(0);
+      box-shadow: none;
+      opacity: 0.95;
+    }
+
+    .message {
+      margin-top: 8px;
+      font-size: 13px;
+    }
+
+    .message.error {
+      color: #b91c1c;
+    }
+
+    .message.success {
+      color: #15803d;
+    }
+
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 13px;
+    }
+
+    th,
+    td {
+      border-bottom: 1px solid #e5e7eb;
+      padding: 6px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background-color: #f9fafb;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    tbody tr:nth-child(odd) {
+      background-color: #f9fafb;
+    }
+
+    tbody tr:hover {
+      background-color: #e5f0ff;
+    }
+
+    .worker-cell strong {
+      display: block;
+      font-size: 13px;
+    }
+
+    .worker-cell span {
+      font-size: 12px;
+      color: #4b5563;
+    }
+
+    .staff-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background-color: #e5e7eb;
+      font-size: 11px;
+      color: #374151;
+      max-width: 200px;
+      line-height: 1.2;
+    }
+
+    .actions button {
+      padding: 4px 8px;
+      font-size: 12px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      background-color: #ef4444;
+      color: white;
+      font-weight: 500;
+      transition: opacity 0.1s ease, transform 0.1s ease;
+      white-space: nowrap;
+    }
+
+    .actions button:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+
+    .actions button:active {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    footer {
+      margin-top: 20px;
+      font-size: 11px;
+      color: #6b7280;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Panel de administración de citas</h1>
+    <p>Consulta y gestión de citas agendadas por el personal.</p>
+  </header>
+
+  <main>
+    <!-- TARJETA DE FILTROS -->
+    <section class="card">
+      <h2><span class="icon">🔍</span> Filtros de búsqueda</h2>
+      <div class="filters">
+        <div class="field">
+          <label for="staff-filter">Persona:</label>
+          <select id="staff-filter">
+            <option value="">(Todas)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="from-date">Desde (fecha):</label>
+          <input type="date" id="from-date" />
+        </div>
+
+        <div class="field">
+          <label for="to-date">Hasta (fecha):</label>
+          <input type="date" id="to-date" />
+        </div>
+
+        <div class="field" style="min-width:auto;">
+          <button id="search-btn">Buscar</button>
+        </div>
+      </div>
+
+      <div class="message" id="message"></div>
+    </section>
+
+    <!-- TARJETA DE TABLA -->
+    <section class="card">
+      <h2><span class="icon">📋</span> Citas registradas</h2>
+      <div class="table-wrapper">
+        <table id="appointments-table">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Hora</th>
+              <th>Duración</th>
+              <th>Trabajador</th>
+              <th>Teléfono</th>
+              <th>Con quién</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Filas dinámicas -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      Este panel está pensado para uso interno del equipo para consulta y cancelación de citas.
+    </footer>
+  </main>
+
+  <script>
+    const API_URL = 'https://TU-BACKEND.onrender.com'; // <- cambia por tu URL de Render
+
+    const staffFilter = document.getElementById('staff-filter');
+    const fromDateInput = document.getElementById('from-date');
+    const toDateInput = document.getElementById('to-date');
+    const searchBtn = document.getElementById('search-btn');
+    const tableBody = document.querySelector('#appointments-table tbody');
+    const messageDiv = document.getElementById('message');
+
+    function setTodayAsDefault() {
+      const today = new Date();
+      const y = today.getFullYear();
+      const m = String(today.getMonth() + 1).padStart(2, '0');
+      const d = String(today.getDate()).padStart(2, '0');
+      const todayStr = `${y}-${m}-${d}`;
+      fromDateInput.value = todayStr;
+      toDateInput.value = todayStr;
+    }
+
+    async function loadStaffOptions() {
+      try {
+        const res = await fetch(`${API_URL}/api/admin/staff`);
+        const data = await res.json();
+        staffFilter.innerHTML = '<option value="">(Todas)</option>';
+
+        if (data.staff) {
+          data.staff.forEach(s => {
+            const opt = document.createElement('option');
+            opt.value = s.id;
+            opt.textContent = s.name;
+            staffFilter.appendChild(opt);
+          });
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function loadAppointments() {
+      messageDiv.textContent = '';
+      messageDiv.className = 'message';
+
+      const params = new URLSearchParams();
+      if (fromDateInput.value) params.append('from', fromDateInput.value);
+      if (toDateInput.value) params.append('to', toDateInput.value);
+      if (staffFilter.value) params.append('staffId', staffFilter.value);
+
+      try {
+        const res = await fetch(
+          `${API_URL}/api/admin/appointments?${params.toString()}`
+        );
+        const data = await res.json();
+
+        if (!res.ok) {
+          messageDiv.textContent = data.error || 'Error al cargar citas.';
+          messageDiv.className = 'message error';
+          return;
+        }
+
+        tableBody.innerHTML = '';
+
+        if (!data.appointments || data.appointments.length === 0) {
+          const tr = document.createElement('tr');
+          const td = document.createElement('td');
+          td.colSpan = 7;
+          td.textContent = 'No se encontraron citas con esos filtros.';
+          tr.appendChild(td);
+          tableBody.appendChild(tr);
+          return;
+        }
+
+        data.appointments.forEach(app => {
+          const tr = document.createElement('tr');
+
+          const dateTd = document.createElement('td');
+          dateTd.textContent =
+            typeof app.date === 'string'
+              ? app.date
+              : new Date(app.date).toISOString().slice(0, 10);
+          tr.appendChild(dateTd);
+
+          const timeTd = document.createElement('td');
+          let timeStr = '';
+          if (typeof app.time === 'string') {
+            timeStr = app.time.slice(0, 5);
+          } else if (app.time) {
+            timeStr = new Date('1970-01-01T' + app.time)
+              .toTimeString()
+              .slice(0, 5);
+          }
+          timeTd.textContent = timeStr;
+          tr.appendChild(timeTd);
+
+          const durTd = document.createElement('td');
+          durTd.textContent = app.duration_minutes + ' min';
+          tr.appendChild(durTd);
+
+          const workerTd = document.createElement('td');
+          workerTd.className = 'worker-cell';
+          workerTd.innerHTML =
+            `<strong>${app.nombre_completo}</strong><span>${app.cargo}</span>`;
+          tr.appendChild(workerTd);
+
+          const telTd = document.createElement('td');
+          telTd.textContent = app.telefono;
+          tr.appendChild(telTd);
+
+          const staffTd = document.createElement('td');
+          const pill = document.createElement('span');
+          pill.className = 'staff-pill';
+          pill.textContent = app.staff_name;
+          staffTd.appendChild(pill);
+          tr.appendChild(staffTd);
+
+          const actionsTd = document.createElement('td');
+          actionsTd.className = 'actions';
+          const cancelBtn = document.createElement('button');
+          cancelBtn.textContent = 'Cancelar';
+          cancelBtn.addEventListener('click', () => {
+            if (confirm('¿Seguro que deseas cancelar esta cita?')) {
+              cancelAppointment(app.id);
+            }
+          });
+          actionsTd.appendChild(cancelBtn);
+          tr.appendChild(actionsTd);
+
+          tableBody.appendChild(tr);
+        });
+      } catch (err) {
+        console.error(err);
+        messageDiv.textContent = 'Error al cargar citas.';
+        messageDiv.className = 'message error';
+      }
+    }
+
+    async function cancelAppointment(id) {
+      try {
+        const res = await fetch(
+          `${API_URL}/api/admin/appointments/${id}`,
+          { method: 'DELETE' }
+        );
+        const data = await res.json();
+
+        if (!res.ok) {
+          messageDiv.textContent = data.error || 'Error al cancelar la cita.';
+          messageDiv.className = 'message error';
+          return;
+        }
+
+        messageDiv.textContent = 'Cita cancelada correctamente.';
+        messageDiv.className = 'message success';
+
+        loadAppointments();
+      } catch (err) {
+        console.error(err);
+        messageDiv.textContent = 'Error de conexión al cancelar la cita.';
+        messageDiv.className = 'message error';
+      }
+    }
+
+    searchBtn.addEventListener('click', loadAppointments);
+
+    setTodayAsDefault();
+    loadStaffOptions().then(loadAppointments);
+  </script>
+</body>
+</html>

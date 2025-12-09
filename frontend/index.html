@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Sistema de agendamiento de citas</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+      background-color: #f3f4f6;
+      color: #111827;
+    }
+
+    header {
+      background: linear-gradient(90deg, #1d4ed8, #2563eb);
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    header p {
+      margin: 6px 0 0;
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    main {
+      max-width: 1100px;
+      margin: 20px auto 40px;
+      padding: 0 16px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
+      border: 1px solid #e5e7eb;
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card h2 span.icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background-color: #e0ecff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      color: #1d4ed8;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #374151;
+    }
+
+    select,
+    input[type="date"],
+    input[type="text"],
+    input[type="tel"] {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      font-size: 14px;
+      background-color: #f9fafb;
+    }
+
+    select:focus,
+    input:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 1px #2563eb33;
+      background-color: #ffffff;
+    }
+
+    .note {
+      font-size: 12px;
+      color: #6b7280;
+    }
+
+    .legend {
+      margin: 10px 0 8px;
+      font-size: 12px;
+      color: #4b5563;
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-box {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      border: 1px solid #9ca3af;
+    }
+
+    .legend-available {
+      background-color: #bbf7d0;
+    }
+
+    .legend-booked {
+      background-color: #fecaca;
+    }
+
+    #slots-container {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      min-height: 40px;
+    }
+
+    .slot {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid #d1d5db;
+      cursor: pointer;
+      min-width: 70px;
+      text-align: center;
+      font-size: 13px;
+      background-color: #f9fafb;
+      transition: all 0.15s ease;
+    }
+
+    .slot.available {
+      background-color: #bbf7d0;
+      border-color: #22c55e;
+      color: #064e3b;
+    }
+
+    .slot.available:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(34, 197, 94, 0.2);
+    }
+
+    .slot.booked {
+      background-color: #fecaca;
+      border-color: #ef4444;
+      color: #7f1d1d;
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+
+    .slot.selected {
+      outline: 2px solid #111827;
+    }
+
+    button[type="submit"] {
+      width: 100%;
+      padding: 10px 14px;
+      font-size: 15px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      background: linear-gradient(90deg, #1d4ed8, #2563eb);
+      color: white;
+      font-weight: 600;
+      margin-top: 6px;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, opacity 0.1s;
+    }
+
+    button[type="submit"]:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 25px rgba(37, 99, 235, 0.35);
+    }
+
+    button[type="submit"]:active {
+      transform: translateY(0);
+      box-shadow: none;
+      opacity: 0.95;
+    }
+
+    #message {
+      margin-top: 8px;
+      font-size: 13px;
+    }
+
+    #message.error {
+      color: #b91c1c;
+    }
+
+    #message.success {
+      color: #15803d;
+    }
+
+    footer {
+      margin-top: 20px;
+      font-size: 12px;
+      color: #6b7280;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Sistema de agendamiento de citas</h1>
+    <p>Reserva de citas para trabajadores, de lunes a viernes de 10:30 a 17:30 horas.</p>
+  </header>
+
+  <main>
+    <div class="grid">
+      <!-- LADO IZQUIERDO: selección y horarios -->
+      <section class="card">
+        <h2><span class="icon">📅</span> Selección de persona y horario</h2>
+
+        <div class="field">
+          <label for="staff-select">Seleccione con quién desea agendar la cita:</label>
+          <select id="staff-select">
+            <option value="">-- Seleccione una opción --</option>
+            <option value="maria">
+              LIC. MARÍA DE LOS ÁNGELES AGUILAR TENCHIPE SUBDIRECTORA
+            </option>
+            <option value="luis">
+              LIC. LUIS ALEJANDRO RIOS SAMANO JEFE DE UNIDAD DEPARTAMENTAL
+            </option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="date-input">Fecha de la cita (lunes a viernes):</label>
+          <input type="date" id="date-input" />
+          <div class="note">Las citas solo se pueden agendar de lunes a viernes.</div>
+        </div>
+
+        <div class="legend">
+          <span><span class="legend-box legend-available"></span>Disponible</span>
+          <span><span class="legend-box legend-booked"></span>Ocupado</span>
+        </div>
+
+        <div id="slots-container"></div>
+      </section>
+
+      <!-- LADO DERECHO: formulario del trabajador -->
+      <section class="card">
+        <h2><span class="icon">📝</span> Datos del trabajador</h2>
+
+        <form id="booking-form">
+          <div class="field">
+            <label for="nombre-input">Nombre completo:</label>
+            <input type="text" id="nombre-input" required />
+          </div>
+
+          <div class="field">
+            <label for="cargo-input">Cargo:</label>
+            <input type="text" id="cargo-input" required />
+          </div>
+
+          <div class="field">
+            <label for="telefono-input">Número telefónico:</label>
+            <input type="tel" id="telefono-input" required />
+          </div>
+
+          <div class="field">
+            <label for="duracion-select">Duración de la cita:</label>
+            <select id="duracion-select" required>
+              <option value="5">5 minutos</option>
+              <option value="10">10 minutos</option>
+              <option value="15">15 minutos</option>
+              <option value="20">20 minutos</option>
+              <option value="25">25 minutos</option>
+              <option value="30" selected>30 minutos</option>
+            </select>
+          </div>
+
+          <button type="submit">Agendar cita</button>
+
+          <div id="message"></div>
+        </form>
+      </section>
+    </div>
+
+    <footer>
+      Horario de atención para citas: lunes a viernes, de 10:30 a 17:30 horas.
+      Cada horario disponible se muestra en verde y se bloquea automáticamente al reservar.
+    </footer>
+  </main>
+
+  <script>
+    const API_URL = 'https://TU-BACKEND.onrender.com'; // <- cambia esto por tu URL de Render
+
+    const staffSelect = document.getElementById('staff-select');
+    const dateInput = document.getElementById('date-input');
+    const slotsContainer = document.getElementById('slots-container');
+    const bookingForm = document.getElementById('booking-form');
+    const messageDiv = document.getElementById('message');
+
+    const nombreInput = document.getElementById('nombre-input');
+    const cargoInput = document.getElementById('cargo-input');
+    const telefonoInput = document.getElementById('telefono-input');
+    const duracionSelect = document.getElementById('duracion-select');
+
+    let selectedTime = null;
+
+    function setMinDateToday() {
+      const today = new Date();
+      const year = today.getFullYear();
+      const month = String(today.getMonth() + 1).padStart(2, '0');
+      const day = String(today.getDate()).padStart(2, '0');
+      const todayStr = `${year}-${month}-${day}`;
+      dateInput.min = todayStr;
+      dateInput.value = todayStr;
+    }
+
+    setMinDateToday();
+
+    function isWeekday(dateStr) {
+      const d = new Date(dateStr + 'T00:00:00');
+      const day = d.getDay(); // 0 domingo, 1 lunes, ..., 6 sábado
+      return day >= 1 && day <= 5;
+    }
+
+    async function loadSlots() {
+      slotsContainer.innerHTML = '';
+      selectedTime = null;
+
+      const staffId = staffSelect.value;
+      const date = dateInput.value;
+
+      if (!staffId || !date) {
+        return;
+      }
+
+      if (!isWeekday(date)) {
+        slotsContainer.innerHTML =
+          '<p style="color:#b91c1c; font-size:13px;">Solo se pueden agendar citas de lunes a viernes.</p>';
+        return;
+      }
+
+      try {
+        const response = await fetch(
+          `${API_URL}/api/availability?staffId=${encodeURIComponent(
+            staffId
+          )}&date=${encodeURIComponent(date)}`
+        );
+        const data = await response.json();
+
+        if (!data.slots || data.slots.length === 0) {
+          slotsContainer.innerHTML =
+            '<p style="font-size:13px; color:#6b7280;">No hay horarios disponibles para esta fecha.</p>';
+          return;
+        }
+
+        data.slots.forEach(slot => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = slot.time;
+          btn.classList.add('slot', slot.status);
+
+          if (slot.status === 'available') {
+            btn.addEventListener('click', () => {
+              document
+                .querySelectorAll('.slot.selected')
+                .forEach(el => el.classList.remove('selected'));
+
+              btn.classList.add('selected');
+              selectedTime = slot.time;
+            });
+          } else {
+            btn.disabled = true;
+          }
+
+          slotsContainer.appendChild(btn);
+        });
+      } catch (error) {
+        console.error(error);
+        slotsContainer.innerHTML =
+          '<p style="color:#b91c1c; font-size:13px;">Error al cargar los horarios.</p>';
+      }
+    }
+
+    staffSelect.addEventListener('change', loadSlots);
+    dateInput.addEventListener('change', loadSlots);
+
+    bookingForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      messageDiv.textContent = '';
+      messageDiv.className = '';
+
+      const staffId = staffSelect.value;
+      const date = dateInput.value;
+
+      if (!staffId) {
+        messageDiv.textContent =
+          'Seleccione con quién desea agendar la cita.';
+        messageDiv.className = 'error';
+        return;
+      }
+
+      if (!date) {
+        messageDiv.textContent = 'Seleccione la fecha de la cita.';
+        messageDiv.className = 'error';
+        return;
+      }
+
+      if (!isWeekday(date)) {
+        messageDiv.textContent =
+          'Solo se pueden agendar citas de lunes a viernes.';
+        messageDiv.className = 'error';
+        return;
+      }
+
+      if (!selectedTime) {
+        messageDiv.textContent = 'Seleccione un horario disponible.';
+        messageDiv.className = 'error';
+        return;
+      }
+
+      const nombreCompleto = nombreInput.value.trim();
+      const cargo = cargoInput.value.trim();
+      const telefono = telefonoInput.value.trim();
+      const durationMinutes = parseInt(duracionSelect.value, 10);
+
+      if (!nombreCompleto || !cargo || !telefono) {
+        messageDiv.textContent =
+          'Favor de llenar todos los campos del formulario.';
+        messageDiv.className = 'error';
+        return;
+      }
+
+      const payload = {
+        staffId,
+        date,
+        time: selectedTime,
+        durationMinutes,
+        nombreCompleto,
+        cargo,
+        telefono
+      };
+
+      try {
+        const response = await fetch(`${API_URL}/api/appointments`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          messageDiv.textContent = data.error || 'Error al agendar la cita.';
+          messageDiv.className = 'error';
+          return;
+        }
+
+        messageDiv.textContent = 'Cita agendada correctamente.';
+        messageDiv.className = 'success';
+
+        loadSlots();
+      } catch (error) {
+        console.error(error);
+        messageDiv.textContent =
+          'Error de conexión al agendar la cita.';
+        messageDiv.className = 'error';
+      }
+    });
+  </script>
+</body>
+</html>

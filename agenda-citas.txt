@@ -1,0 +1,11 @@
+agenda-citas/
+├── backend/
+│   ├── package.json
+│   ├── server.js
+│   ├── .env.example
+│   └── db/
+│       ├── schema.sql
+│       └── seed.sql
+└── frontend/
+    ├── index.html
+    └── admin.html
